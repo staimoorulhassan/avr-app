@@ -21,6 +21,8 @@ import {
   MessageCircle,
   Github,
   BookOpen,
+  Megaphone,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { PropsWithChildren, useEffect, useMemo, useState } from "react";
@@ -114,6 +116,14 @@ export function AppShell({ children }: PropsWithChildren) {
     [dictionary]
   );
 
+  const navCallingItems = useMemo<NavItem[]>(
+    () => [
+      { href: "/campaigns", label: dictionary.navigation.campaigns, icon: Megaphone },
+      { href: "/leads", label: dictionary.navigation.leads, icon: UserRound },
+    ],
+    [dictionary]
+  );
+
   const navObserveItems = useMemo<NavItem[]>(
     () => [
       { href: "/calls", label: dictionary.navigation.calls, icon: PhoneCall },
@@ -154,6 +164,7 @@ export function AppShell({ children }: PropsWithChildren) {
         isTelephonyAvailable={isTelephonyAvailable}
         navAdministrationItems={navAdministrationItems}
         navObserveItems={navObserveItems}
+        navCallingItems={navCallingItems}
         socialLinks={socialLinks}
         userName={user?.username ?? ""}
         userRole={user?.role ?? ""}
@@ -176,6 +187,7 @@ type AppShellContentProps = {
   navTelephonyItems: NavItem[];
   isTelephonyAvailable: boolean;
   navAdministrationItems: NavItem[];
+  navCallingItems: NavItem[];
   socialLinks: SocialLink[];
   userName: string;
   userRole: string;
@@ -194,6 +206,7 @@ function AppShellContent({
   navTelephonyItems,
   isTelephonyAvailable,
   navAdministrationItems,
+  navCallingItems,
   navObserveItems,
   socialLinks,
   userName,
@@ -217,6 +230,7 @@ function AppShellContent({
       ? navTelephonyItems.filter((item) => item.href !== "/trunks")
       : navTelephonyItems;
   const displayednavObserveItems = navObserveItems;
+  const displayednavCallingItems = navCallingItems;
 
   const handleNavigate = () => {
     if (isMobile) {
@@ -333,6 +347,35 @@ function AppShellContent({
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {displayednavAdministrationItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = pathname.startsWith(item.href);
+                      return (
+                        <SidebarMenuItem key={item.href}>
+                          <SidebarMenuButton
+                            asChild
+                            isActive={isActive}
+                            className="flex items-center gap-3"
+                          >
+                            <Link href={item.href} onClick={handleNavigate}>
+                              <Icon className="h-4 w-4" />
+                              <span>{item.label}</span>
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ) : null}
+            {displayednavCallingItems.length > 0 ? (
+              <SidebarGroup className="gap-3">
+                <SidebarGroupLabel>
+                  {dictionary.sidebarGroups.calling}
+                </SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {displayednavCallingItems.map((item) => {
                       const Icon = item.icon;
                       const isActive = pathname.startsWith(item.href);
                       return (

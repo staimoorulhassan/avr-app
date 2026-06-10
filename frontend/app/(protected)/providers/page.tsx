@@ -586,6 +586,34 @@ export default function ProvidersPage() {
         },
       ],
     },
+    {
+      id: 'sts-vapi',
+      type: 'STS',
+      label: dictionary.providers.templates.stsVapi.label,
+      description: dictionary.providers.templates.stsVapi.description,
+      defaultImage: 'agentvoiceresponse/avr-sts-vapi',
+      fields: [
+        {
+          key: 'VAPI_PRIVATE_KEY',
+          label: dictionary.providers.fieldsExtra.vapiPrivateKey,
+          placeholder: 'sk-...',
+          required: true,
+          inputType: 'password',
+        },
+        {
+          key: 'VAPI_PUBLIC_KEY',
+          label: dictionary.providers.fieldsExtra.vapiPublicKey,
+          placeholder: 'pk-...',
+          inputType: 'password',
+        },
+        {
+          key: 'VAPI_ASSISTANT_ID',
+          label: dictionary.providers.fieldsExtra.vapiAssistantId,
+          placeholder: dictionary.providers.placeholders.vapiAssistantId,
+          required: true,
+        },
+      ],
+    },
   ];
 
   const createProviderSchema = (dict: Dictionary, templates: ProviderTemplate[]) => z

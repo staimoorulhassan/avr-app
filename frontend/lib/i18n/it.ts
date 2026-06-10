@@ -45,12 +45,15 @@ export const itDictionary = {
     recordings: 'Registrazioni',
     dockers: 'Dockers',
     calls: 'Chiamate',
+    campaigns: 'Campagne',
+    leads: 'Lead',
   },
   sidebarGroups: {
     build: 'Build',
     telephony: 'Telefonia',
     administration: 'Amministrazione',
     observe: 'Monitoraggio',
+    calling: 'Chiamate Outbound',
   },
   dashboard: {
     title: 'Panoramica',
@@ -275,6 +278,9 @@ export const itDictionary = {
       sonioxApiKey: 'API key Soniox',
       sonioxSpeechRecognitionModel: 'Modello riconoscimento vocale Soniox',
       sonioxSpeechRecognitionLanguage: 'Lingua riconoscimento vocale Soniox',
+      vapiPrivateKey: 'Chiave privata VAPI',
+      vapiPublicKey: 'Chiave pubblica VAPI',
+      vapiAssistantId: 'ID assistente VAPI',
     },
     sarvamSpeechRecognitionModeOptions: {
       transcribe: 'Trascrizione',
@@ -383,7 +389,6 @@ export const itDictionary = {
         description:
           "Container AVR basato su HumeAI EVI. API key obbligatoria; l'ID config remoto sostituisce voce e istruzioni.",
       },
-<<<<<<< HEAD
       asrDeepgram: {
         label: 'Deepgram ASR',
         description:
@@ -399,8 +404,11 @@ export const itDictionary = {
         description:
           'Speech-to-text in streaming AVR con Soniox. Richiede API key; modello e lingua predefiniti stt-rt-v3 e en.',
       },
-=======
->>>>>>> avr-281-sts-provider-integration
+      stsVapi: {
+        label: 'VAPI Voice Agent',
+        description:
+          'Container AVR basato su VAPI. Gestisce STT, LLM e TTS in un unico pipeline. Richiede chiave privata e ID assistente.',
+      },
     },
     placeholders: {
       openaiInstructions: 'Istruzioni opzionali per guidare il comportamento',
@@ -413,6 +421,7 @@ export const itDictionary = {
       humeaiWelcomeMessage: 'Ciao, come posso aiutarti oggi?',
       humeaiInstructions: 'Sei un assistente utile',
       humeaiWsUrl: 'wss://api.hume.ai/v0/evi/chat',
+      vapiAssistantId: 'es. asst_...',
       name: 'es. avr-sts-nome-provider',
     },
     validation: {

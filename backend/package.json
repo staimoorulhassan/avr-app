@@ -18,22 +18,33 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1065.0",
+    "@aws-sdk/s3-request-presigner": "^3.1065.0",
     "@nestjs/common": "^11.1.12",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.1.12",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.1.12",
+    "@nestjs/platform-socket.io": "^11.1.26",
     "@nestjs/typeorm": "^11.0.0",
+    "@nestjs/websockets": "^11.1.26",
     "ari-client": "^2.2.0",
     "bcrypt": "^6.0.0",
+    "bullmq": "^5.78.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
+    "csv-parse": "^5.6.0",
     "dockerode": "^4.0.9",
+    "ioredis": "^5.11.1",
+    "libphonenumber-js": "^1.13.6",
+    "luxon": "^3.7.2",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
+    "pg": "^8.21.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "socket.io": "^4.8.3",
     "sqlite3": "^5.1.7",
     "typeorm": "^0.3.28"
   },
@@ -45,9 +56,12 @@
     "@types/bcrypt": "^6.0.0",
     "@types/dockerode": "^4.0.0",
     "@types/express": "^5.0.6",
+    "@types/ioredis": "^5.0.0",
     "@types/jest": "^30.0.0",
+    "@types/luxon": "^3.7.1",
     "@types/node": "^25.0.9",
     "@types/passport-jwt": "^4.0.1",
+    "@types/pg": "^8.20.0",
     "@types/supertest": "^6.0.3",
     "@typescript-eslint/eslint-plugin": "^8.53.0",
     "@typescript-eslint/parser": "^8.53.0",
@@ -87,5 +101,13 @@
       "email": "info@gcareri.com",
       "url": "https://github.com/gcareri"
     }
-  ]
+  ],
+  "allowScripts": {
+    "@nestjs/core@11.1.12": true,
+    "bcrypt@6.0.0": true,
+    "protobufjs@7.5.4": true,
+    "sqlite3@5.1.7": true,
+    "ssh2@1.17.0": true,
+    "unrs-resolver@1.11.1": true
+  }
 }

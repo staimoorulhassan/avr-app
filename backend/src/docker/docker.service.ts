@@ -250,6 +250,14 @@ export class DockerService {
   }
 
   private async pullImage(image: string): Promise<void> {
+    try {
+      await this.docker.getImage(image).inspect();
+      this.logger.debug(`Image ${image} found locally, skipping pull`);
+      return;
+    } catch {
+      // not found locally — fall through to registry pull
+    }
+
     this.logger.debug(`Pulling image ${image}`);
     return new Promise((resolve, reject) => {
       this.docker.pull(image, (error, stream) => {

@@ -13,10 +13,13 @@ import { NumbersModule } from './numbers/numbers.module';
 import { TrunksModule } from './trunks/trunks.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { RecordingsModule } from './recordings/recordings.module';
+// CallingModule temporarily disabled for admin-only integration test (needs PostgreSQL + Redis)
+// import { CallingModule } from './calling/calling.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Primary DataSource — SQLite for existing admin entities
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: (process.env.DB_TYPE as 'sqlite') || 'sqlite',
@@ -25,6 +28,7 @@ import { RecordingsModule } from './recordings/recordings.module';
         autoLoadEntities: true,
       }),
     }),
+    // CallingModule, // re-enable once Docker Desktop (PostgreSQL + Redis) is running
     AuthModule,
     UsersModule,
     ProvidersModule,
@@ -40,3 +44,4 @@ import { RecordingsModule } from './recordings/recordings.module';
   providers: [AppService],
 })
 export class AppModule {}
+

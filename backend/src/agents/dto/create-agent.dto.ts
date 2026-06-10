@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
-import { AgentMode } from '../agent.entity';
+import { AgentMode, AmdSensitivity } from '../agent.entity';
 
 export class CreateAgentDto {
   @IsString()
@@ -8,6 +8,10 @@ export class CreateAgentDto {
   @IsOptional()
   @IsEnum(AgentMode)
   mode?: AgentMode;
+
+  @IsOptional()
+  @IsEnum(AmdSensitivity)
+  amdSensitivity?: AmdSensitivity;
 
   @IsOptional()
   @IsUUID()

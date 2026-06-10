@@ -36,6 +36,13 @@ export enum AgentMode {
   STS = 'sts',
 }
 
+export enum AmdSensitivity {
+  DISABLED = 'disabled',
+  CONSERVATIVE = 'conservative',
+  NORMAL = 'normal',
+  AGGRESSIVE = 'aggressive',
+}
+
 @Entity()
 export class Agent {
   @PrimaryGeneratedColumn('uuid')
@@ -67,6 +74,9 @@ export class Agent {
 
   @Column({ type: 'boolean', nullable: true })
   retryable?: boolean | null;
+
+  @Column({ type: 'text', default: AmdSensitivity.CONSERVATIVE })
+  amdSensitivity: AmdSensitivity;
 
   @ManyToOne(() => Provider, { nullable: true, eager: true })
   @JoinColumn({ name: 'provider_asr_id' })
