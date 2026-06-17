@@ -1,0 +1,35 @@
+# GENERAL
+PORT=3001
+JWT_SECRET=1234567890abcdef
+ADMIN_PASSWORD=agentvoiceresponse
+CORE_DEFAULT_IMAGE=agentvoiceresponse/avr-core:latest
+TENANT=demo
+
+# DATABASE
+DB_TYPE=sqlite
+DB_DATABASE=../data/data.db
+
+# FRONTEND
+FRONTEND_URL=http://localhost:3000
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=agentvoiceresponse
+
+# WEBHOOK
+WEBHOOK_URL=http://localhost:3001/webhooks
+WEBHOOK_SECRET=1234567890abcdef
+WEBHOOK_FORWARD_URL=http://localhost:3001/webhooks
+
+# ASTERISK
+ASTERISK_MONITOR_PATH=../recordings
+
+ARI_URL=http://localhost:8088/ari
+ARI_USERNAME=avr
+ARI_PASSWORD=avr
+AMI_URL=http://localhost:6006
+
+ASTERISK_CONFIG_PATH=../asterisk
+DOCKER_SOCKET_PATH=//./pipe/docker_engine
+
+# VOLUMES
+TOOLS_DIR="C:\Users\Taimoor\OneDrive\Desktop\Agentic Calling System ACS by Tamur\avr-app\tools"
+AVR_TOOLS_DIR="C:\Users\Taimoor\OneDrive\Desktop\Agentic Calling System ACS by Tamur\avr-app\avr_tools"

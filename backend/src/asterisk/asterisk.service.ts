@@ -104,15 +104,8 @@ export class AsteriskService {
   }
 
   async syncDialplan(): Promise<void> {
-    try {
-      await this.reloadModule('pbx_config.so');
-      await this.reloadModule('res_pjsip.so');
-    } catch (error) {
-      this.logger.warn(
-        'syncDialplan: ARI unreachable, skipping Asterisk reload',
-        error as Error,
-      );
-    }
+    await this.reloadModule('pbx_config.so');
+    await this.reloadModule('res_pjsip.so');
   }
 
   private async upsertBlock(

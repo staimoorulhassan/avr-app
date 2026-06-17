@@ -45,15 +45,18 @@ export const itDictionary = {
     recordings: 'Registrazioni',
     dockers: 'Dockers',
     calls: 'Chiamate',
+    leads: 'Contatti',
     campaigns: 'Campagne',
-    leads: 'Lead',
+    reports: 'Report',
+    supervisor: 'Supervisore',
+    vicidial: 'ViciDial',
   },
   sidebarGroups: {
     build: 'Build',
     telephony: 'Telefonia',
     administration: 'Amministrazione',
     observe: 'Monitoraggio',
-    calling: 'Chiamate Outbound',
+    calling: 'Chiamate',
   },
   dashboard: {
     title: 'Panoramica',
@@ -278,9 +281,6 @@ export const itDictionary = {
       sonioxApiKey: 'API key Soniox',
       sonioxSpeechRecognitionModel: 'Modello riconoscimento vocale Soniox',
       sonioxSpeechRecognitionLanguage: 'Lingua riconoscimento vocale Soniox',
-      vapiPrivateKey: 'Chiave privata VAPI',
-      vapiPublicKey: 'Chiave pubblica VAPI',
-      vapiAssistantId: 'ID assistente VAPI',
     },
     sarvamSpeechRecognitionModeOptions: {
       transcribe: 'Trascrizione',
@@ -404,11 +404,6 @@ export const itDictionary = {
         description:
           'Speech-to-text in streaming AVR con Soniox. Richiede API key; modello e lingua predefiniti stt-rt-v3 e en.',
       },
-      stsVapi: {
-        label: 'VAPI Voice Agent',
-        description:
-          'Container AVR basato su VAPI. Gestisce STT, LLM e TTS in un unico pipeline. Richiede chiave privata e ID assistente.',
-      },
     },
     placeholders: {
       openaiInstructions: 'Istruzioni opzionali per guidare il comportamento',
@@ -421,7 +416,6 @@ export const itDictionary = {
       humeaiWelcomeMessage: 'Ciao, come posso aiutarti oggi?',
       humeaiInstructions: 'Sei un assistente utile',
       humeaiWsUrl: 'wss://api.hume.ai/v0/evi/chat',
-      vapiAssistantId: 'es. asst_...',
       name: 'es. avr-sts-nome-provider',
     },
     validation: {

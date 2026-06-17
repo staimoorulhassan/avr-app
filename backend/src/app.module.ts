@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -13,13 +15,14 @@ import { NumbersModule } from './numbers/numbers.module';
 import { TrunksModule } from './trunks/trunks.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { RecordingsModule } from './recordings/recordings.module';
-// CallingModule temporarily disabled for admin-only integration test (needs PostgreSQL + Redis)
-// import { CallingModule } from './calling/calling.module';
+import { AppSettingsModule } from './app-settings/app-settings.module';
+import { CallingModule } from './calling/calling.module';
+import { VicidialModule } from './vicidial/vicidial.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    // Primary DataSource — SQLite for existing admin entities
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: (process.env.DB_TYPE as 'sqlite') || 'sqlite',
@@ -28,7 +31,6 @@ import { RecordingsModule } from './recordings/recordings.module';
         autoLoadEntities: true,
       }),
     }),
-    // CallingModule, // re-enable once Docker Desktop (PostgreSQL + Redis) is running
     AuthModule,
     UsersModule,
     ProvidersModule,
@@ -39,9 +41,14 @@ import { RecordingsModule } from './recordings/recordings.module';
     TrunksModule,
     WebhooksModule,
     RecordingsModule,
+    AppSettingsModule,
+    CallingModule,
+    VicidialModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}
-

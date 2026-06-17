@@ -18,7 +18,6 @@ import {
   AgentFailureStatus,
   AgentMode,
   AgentStatus,
-  AmdSensitivity,
 } from './agent.entity';
 import { assertAgentLifecycleTransition } from './agent-lifecycle';
 import {
@@ -67,7 +66,6 @@ export class AgentsService {
       mode: createAgentDto.mode ?? AgentMode.PIPELINE,
       port: Math.floor(Math.random() * 1000) + 5000,
       httpPort: Math.floor(Math.random() * 1000) + 7000,
-      amdSensitivity: createAgentDto.amdSensitivity ?? AmdSensitivity.CONSERVATIVE,
     });
 
     agent.providerAsr = await this.resolveProvider(
@@ -117,10 +115,6 @@ export class AgentsService {
 
     if (updateAgentDto.mode) {
       agent.mode = updateAgentDto.mode;
-    }
-
-    if (updateAgentDto.amdSensitivity !== undefined) {
-      agent.amdSensitivity = updateAgentDto.amdSensitivity;
     }
 
     // Retrocompatibily: if httpPort is not set, generate a random port
@@ -221,12 +215,6 @@ export class AgentsService {
         const providerEnv = this.extendEnv(env, provider, type, port);
         if (type === ProviderType.STS) {
           coreEnv.push(`STS_URL=ws://${containerName}:${port}`);
-          providerEnv.push(
-            `AMD_SENSITIVITY=${agent.amdSensitivity ?? AmdSensitivity.CONSERVATIVE}`,
-          );
-          console.log(
-            `[AgentsService] AMD sensitivity for agent ${agent.id}: ${agent.amdSensitivity ?? AmdSensitivity.CONSERVATIVE}`,
-          );
         } else {
           const envKey = `${type}_URL`;
           const envUrl = this.buildCoreUrl(type, containerName, port);

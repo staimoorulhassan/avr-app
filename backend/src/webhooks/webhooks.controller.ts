@@ -8,10 +8,17 @@ import {
   Param,
   Post,
   Query,
+  UnauthorizedException,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
+import { Queue } from 'bullmq';
 import { WebhookEventDto } from './dto/webhook-event.dto';
 import { WebhooksService } from './webhooks.service';
 import { PaginatedResult, PaginationQuery } from '../common/pagination';
+
+// Configurable opt-out keyword regex (T084 — Constitution FR-12)
+const OPT_OUT_REGEX =
+  /\b(remove me|take me off|do not call|don't call|stop calling|opt out|unsubscribe|remove from your list|take me off your list)\b/i;
 
 @Controller('webhooks')
 export class WebhooksController {
@@ -180,6 +187,75 @@ export class WebhooksController {
     } finally {
       clearTimeout(timeout);
     }
+  }
+
+  @Post('vapi')
+  async handleVapiWebhook(
+    @Body() body: Record<string, unknown>,
+    @Headers('x-vapi-secret') vapiSecret: string | undefined,
+  ): Promise<{ received: boolean }> {
+    const expected = process.env.WEBHOOK_SECRET;
+    if (!expected) {
+      this.logger.warn('WEBHOOK_SECRET not set; VAPI webhook rejected');
+      throw new UnauthorizedException('Webhook secret not configured');
+    }
+    if (!vapiSecret) {
+      throw new UnauthorizedException('Missing x-vapi-secret header');
+    }
+    try {
+      const expectedBuf = Buffer.from(expected, 'utf-8');
+      const receivedBuf = Buffer.from(vapiSecret, 'utf-8');
+      const match =
+        expectedBuf.length === receivedBuf.length &&
+        crypto.timingSafeEqual(expectedBuf, receivedBuf);
+      if (!match) throw new UnauthorizedException('Invalid x-vapi-secret');
+    } catch {
+      throw new UnauthorizedException('Invalid x-vapi-secret');
+    }
+
+    const eventType = String(body['type'] ?? '');
+    this.logger.log(`VAPI webhook received: type=${eventType}`);
+
+    // T084: detect verbal opt-out from transcript messages
+    if (eventType === 'transcript') {
+      const transcript = (body['transcript'] as Record<string, unknown> | undefined);
+      const text = String(transcript?.['transcript'] ?? transcript?.['text'] ?? '');
+      const role = String(transcript?.['role'] ?? '');
+
+      if (role === 'user' && text && OPT_OUT_REGEX.test(text)) {
+        const call = body['call'] as Record<string, unknown> | undefined;
+        const metadata = call?.['metadata'] as Record<string, unknown> | undefined;
+        const leadId = String(metadata?.['leadId'] ?? '');
+        const campaignId = String(metadata?.['campaignId'] ?? '');
+        const callRecordId = String(call?.['id'] ?? '');
+        const phone = String(metadata?.['phone'] ?? '');
+
+        this.logger.log(
+          `Verbal opt-out detected in transcript: leadId=${leadId} text="${text.substring(0, 80)}"`,
+        );
+
+        try {
+          const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
+          const url = new URL(redisUrl);
+          const queue = new Queue('opt-out', {
+            connection: {
+              host: url.hostname,
+              port: parseInt(url.port || '6379', 10),
+            },
+          });
+          await queue.add(
+            'verbal-opt-out',
+            { phone, leadId, callRecordId, campaignId, source: 'verbal' },
+            { priority: 1 },
+          );
+          await queue.close();
+        } catch (err) {
+          this.logger.error(`Failed to enqueue verbal opt-out: ${String(err)}`);
+        }
+      }
+    }
+
+    return { received: true };
   }
 
   private resolveForwardTimeoutMs(): number {

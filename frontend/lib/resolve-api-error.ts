@@ -1,21 +1,21 @@
 import { ApiError } from './api';
 
 interface ResolveApiErrorMessageOptions {
-  fallback: string;
-  authRequired: string;
-  forbidden: string;
+  fallback?: string;
+  authRequired?: string;
+  forbidden?: string;
 }
 
 export function resolveApiErrorMessage(
   error: unknown,
-  options: ResolveApiErrorMessageOptions,
+  options: ResolveApiErrorMessageOptions = {},
 ) {
   if (error instanceof ApiError) {
     if (error.status === 401) {
-      return options.authRequired;
+      return options.authRequired ?? 'Authentication required';
     }
     if (error.status === 403) {
-      return options.forbidden;
+      return options.forbidden ?? 'Access denied';
     }
     return error.message;
   }
@@ -24,5 +24,5 @@ export function resolveApiErrorMessage(
     return error.message;
   }
 
-  return options.fallback;
+  return options.fallback ?? 'An unexpected error occurred';
 }

@@ -8,6 +8,9 @@ backend/dist/
 data/*.db
 data/*.sqlite
 .env
+.env*.txt
+frontend/.env.local
+frontend/.env*.local
 docker-compose-asterisk.yml
 recordings/**/*.wav
 docs/*

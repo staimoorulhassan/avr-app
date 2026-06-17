@@ -1,0 +1,194 @@
+
+
+
+How can I help you today?
+
+
+Approaching weekly limit
+Get more usage
+
+Manage memory
+Here’s what Claude remembers about you! This summary is regenerated each night and does not include projects, which have their own specific memory.
+Work context
+
+Ammar operates across multiple domains simultaneously, including digital marketing, branding and logo design, web development, and AI tooling. Work spans both client-facing design projects (logos, websites, brand identities) and building reusable AI-powered tools and skills. Ammar is also associated with samprime.co.uk, a UK-based leather jacket brand, in a marketing and content capacity.
+
+Personal context
+
+Ammar has a strong interest in entrepreneurship, fintech, e-commerce, and creative design. Outside of structured projects, Ammar engages broadly with AI tools, image generation platforms, and dropshipping/e-commerce strategies.
+
+Top of mind
+
+Ammar has recently been generating AI image prompts from uploaded photos for portrait and fashion editorial recreation. Ammar also completed a full APEX cryptocurrency trading bot system prompt with Telegram integration, real-time signal generation, and risk management protocols.
+
+Brief history
+
+Recent months
+
+Ammar has been heavily focused on branding and logo design work across multiple client projects, including Porta (hotel guest experience SaaS), Walter Gabriel Injury Lawyers, KangooPay (fintech/PSP), Genesis Private Security, Kansas City Pool Club, Vitale Lakeside (waterfront restaurant), Streetlight Capital (VC firm), DMN8 Collective (luxury retail), Coda Crimson (healthtech SaaS), Wave's Up (action sports), Motor Tech Auto Repair, Property Damage USA (insurance claims), BELLADENTE (luxury dental clinic), and medicyss.eu (cybersecurity/healthcare). Across these projects, Ammar's working style is iterative — producing SVG mockups, AI image generation prompts (primarily for Google AI/Gemini, Midjourney, and Adobe Firefly), and downloadable PDF design system documents. Client feedback patterns consistently favor thin/light font weights, minimal and premium aesthetics, and creative thematic integration rather than literal iconography.
+
+Ammar built a WEBHUNTER SEO analysis web application modeled on Ahrefs, featuring dark-themed dashboards, Chart.js visualizations, filtering/sorting, CSV export, and pre-built API integration panels for Ahrefs, SEMrush, Google Search Console, and Moz.
+
+For samprime.co.uk, Ammar executed a multi-channel SEO and link-building initiative: publishing guest post articles to UK fashion publications (writeforusfashion.co.uk, fashionpeople.co.uk), setting up an expert profile on Source of Sources for Steve Jacob, developing expert roundup answers for Featured.com targeting Technology/SaaS/Software topics, and pursuing backlink placements in major publications including Fortune and Yahoo Finance. Ammar also produced SEO-optimized product listing prompts for US and UK markets, including schema markup, JSON-LD, and platform-specific guidance across Shopify, WooCommerce, and Amazon.
+
+Web development work included: a snap-scroll animated site for The Kontractor Ontario Inc. (renovation/contracting); a UK auto parts promotional site for navsidd_16 (eBay store) built in two phases — a snap-scroll version and an editorial luxury redesign with parallax and draggable carousels; a vehicle registration search-based website for Steve's Auto Spares with a Next.js 14 build prompt; and a fitness brand site for Creed Fitness MC with GSAP animations and a gold/black palette.
+
+Ammar built several reusable Claude skill packages: a prompt-engineer skill (five-pillar methodology, 40+ techniques, multi-model support for Claude/GPT-4/Gemini), a Google AI logo generator skill (industry-specific reference guides, Python LogoPromptAnalyzer class), a defensive security skill (STRIDE threat modeling, OWASP/NIST/CIS references, secure code examples), a marketing strategy skill (nine frameworks including content calendar, email sequences, ad copy, SEO blogs), and an eBay UK dropshipping product finder skill with a PDF analysis report covering five product opportunities in GBP.
+
+Earlier context
+
+Ammar worked on a UGC video prompt for Astikos (astikos.com) targeting a Red Bull Racing polo shirt using Google Veo, structured across three 8-second intervals. A marketing strategy builder artifact was also developed — an HTML/JavaScript widget calling the Anthropic API to generate yearly brand growth plans across nine marketing frameworks.
+
+Long-term background
+
+No conversations older than 9 months are present in the provided data.
+
+# AMMAR SAJJAD — MEMORY EXPORT
+
+## Instructions
+[unknown] - When asked to act as a designer, prompt engineer, or specialist role, adopt that role fully and deliver production-quality output rather than asking excessive clarifying questions.
+[unknown] - Load skills from the skills library when the person references loading a specific skill before proceeding.
+[unknown] - When producing deliverables (prompts, documents, websites), offer downloadable file formats (markdown, PDF, HTML) as part of the response.
+
+## Identity
+[unknown] - Name: Ammar Sajjad
+[unknown] - Email: astikkosapparel009@gmail.com
+[unknown] - Associated with samprime.co.uk (UK-based leather jacket brand) in a marketing capacity
+[unknown] - Interests include AI tools, branding, e-commerce, fintech, entrepreneurship, and web development
+
+## Career
+[unknown] - Works across digital marketing, branding/logo design, web development, and AI tooling
+[unknown] - Client-facing design work spanning logo design, brand identity systems, and website builds
+[unknown] - SEO and content marketing work for samprime.co.uk
+[unknown] - Builds and curates reusable Claude-powered skill libraries and AI tooling
+
+## Projects
+[2025-05-06] - Marketing Strategy Skill: Interactive HTML/JS artifact + SKILL.md for generating yearly brand growth plans across nine frameworks (Brand Voice, Content Calendar, Email Sequences, Ad Copy, SEO Blogs, etc.). Saved to /home/claude/marketing-strategy/SKILL.md. Status: complete.
+[2025-05-06] - Creed Fitness MC Website: Single-file HTML snap-scroll site with GSAP animations, gold/black palette, eight sections, PKR membership tiers, real social links. Status: complete.
+[2025-05-12] - navsidd_16 eBay Auto Parts Site: Two-phase build — snap-scroll animated landing page and editorial luxury redesign with parallax and draggable carousels. Expects images 1.png–7.png. Status: complete.
+[2025-05-14] - The Kontractor Ontario Inc. Website: Single-file HTML 3D snap-scroll site, nine sections, industrial dark theme, orange accents, Bebas Neue/Barlow Condensed fonts. Status: complete.
+[2025-05-14] - BELLADENTE Logo: Luxury dental clinic identity — ultra-thin Garamond serif, champagne gold (#C9A96E), midnight navy (#0D1B2A), hairline geometric incisor crown mark, smile arc element. Light and dark colorways. Status: complete.
+[2025-05-15] - Steve's Auto Spares Website: Blue/yellow/white palette, UK number plate VRM search, 3D animated scroll, Next.js 14 + TypeScript + Tailwind + Framer Motion + GSAP master build prompt. Status: prompt delivered, not confirmed built.
+[2025-05-15] - Property Damage USA Logo: Wordmark-only (no icons), sans-serif, navy/electric yellow/light green palette, "When Disaster Strikes" tagline. AI generation prompts for Google ImageFX, Gemini, Firefly, Midjourney. Status: complete.
+[2025-05-16] - Wave's Up Logo: Premium action sports brand, three design directions (Minimal/Premium, Sporty/Technical, Icon-Focused), Scandinavian minimalism, no gradients or shadows. Google AI prompts delivered. Status: complete.
+[2025-05-16] - Motor Tech Auto Repair Logo: Badge-style emblem, navy/oxblood/cream/charcoal palette, Est. 1983 treatment, AI image prompts for Google Imagen/Gemini. Status: complete.
+[2025-05-17] - Vitale Lakeside Logo: Upscale waterfront restaurant on Lake Norman NC, navy/black/sand/bronze palette, serif/luxury typography, structured Google AI prompt document. Status: complete.
+[2025-05-17] - Streetlight Capital Logo: VC firm, abstract mark + "Streetlight Capital" wordmark, non-literal streetlight concept, Space Grotesk/DM Sans/Outfit font options, four SVG concepts, five AI prompts. Status: complete with refinement feedback incorporated.
+[2025-05-17] - Genesis Private Security Logo: Navy/electric blue, military-aggressive typography, Christian cross element, car wrap application style. AI prompts for Midjourney, Firefly, Imagen, DALL-E 3. Status: complete.
+[2025-05-17] - Kansas City Pool Club Logo: Country club aesthetic, serif typography, deep navy/antique gold, diamond crest SVG, KCPC monogram. Status: complete.
+[2025-05-18] - Astikos UGC Video Prompt: Google Veo prompt for Red Bull Racing polo shirt, 24-second video in three 8-second intervals, 1080x1920 vertical. Status: complete.
+[2025-05-20] - Samprime SEO Product Listing System: Google AI prompt system for SEO-optimized jacket listings targeting US/UK first-page rankings. Includes schema markup, JSON-LD, regional variants, 12-month ranking timeline. Status: complete.
+[2025-05-21] - Defensive Security Skill: SKILL.md at /home/claude/defensive-security-skill/SKILL.md. STRIDE threat modeling, OWASP/NIST/CIS/PCI-DSS references, hardening guides, vulnerability remediation with code examples. Status: built, pending test scenario selection.
+[2025-05-22] - eBay UK Dropshipping Skill + Analysis: SKILL.md for product finder, live UK market analysis (USB-C Cooling Fans top pick at 8.7/10), 10-page PDF report in GBP. Status: complete.
+[2025-05-22] - KangooPay Logo: Fintech PSP/forex/gambling, five named concepts (Velocity Arc, Global Flow, Swift Momentum, Abstract Gateway, Rising Wave), blue primary + teal/orange accents, minimalist fintech aesthetic. Google AI prompts delivered. Status: complete.
+[2025-05-22] - DMN8 Collective + Coda Crimson Logos: DMN8 — luxury boutique retail, geometric/lettermark/wordmark prompt directions. Coda Crimson — healthtech SaaS AU, burgundy/charcoal palette, grape cluster icon evolution toward Series B minimalism. Status: Coda Crimson awaiting clarification responses.
+[2025-05-23] - Google AI Logo Generator Skill: /home/claude/google-ai-logo-generator/ — four-stage workflow, industry reference guide (10+ sectors), Python LogoPromptAnalyzer class, three end-to-end test walkthroughs. Status: complete.
+[2025-05-23] - Samprime Source of Sources Setup: Expert profile for Steve Jacob, expertise categories (leather jacket trends, outerwear care, fashion forecasting, sustainability), Lifestyle and Fitness category, samprime.co.uk. Outstanding: Steve Jacob's email, brand differentiator positioning, Muck Rack profile confirmation.
+[2025-05-24] - Samprime Guest Posts + Link Building: Two articles published (leather jackets → writeforusfashion.co.uk; wardrobe confidence → fashionpeople.co.uk, published and invoiced). 90-day Featured.com strategy with six ready-to-use expert answers for Technology/SaaS/Software niche. Declined The Global Hues (paid placement, one-year link expiry). Status: ongoing.
+[2025-05-24] - Prompt Engineer Skill: /home/claude/prompt-engineer/SKILL.md — five-pillar methodology, 40+ techniques, multi-model (Claude/GPT-4/Gemini), five production templates, ten validated test cases. Status: complete.
+[2025-05-25] - Porta Logo: Hotel guest experience SaaS, arch gateway icon, deep navy (#1B3A6B)/off-white (#F8F7F3)/soft blue (#E6ECF5), 7-page PDF design system. Status: complete.
+[2025-05-25] - Walter Gabriel Injury Lawyers Logo: "WG" initials left-prominent, bold "WALTER GABRIEL" wordmark, blue (#022057)/gold (#efba00), five 3D SVG variations + PDF design guide. Status: complete.
+[2025-05-25] - WEBHUNTER SEO App: Ahrefs-modeled dark-themed web app, Chart.js visualizations, filtering/sorting, CSV export, API panels for Ahrefs/SEMrush/GSC/Moz, Top Pages/SEO Audit/Crawled Pages/Internal Links sections. Status: complete.
+[2025-05-29] - APEX Trading Bot System Prompt: Automated crypto trading agent for SOL/LTC/BTC/ETH/USDT, 12 technical indicators, 100-point signal scoring, Telegram integration, tiered take profit/stop loss, daily drawdown halt. Delivered as downloadable markdown. Status: complete.
+[2025-05-31] - AI Photo-to-Prompt Recreation: Generated structured text-to-image prompts from two uploaded photos (moody studio portrait; street fashion editorial with vintage red muscle car). Platform-specific tips for Midjourney, DALL·E 3, Stable Diffusion, Flux/Leonardo. Status: complete.
+
+## Preferences
+[unknown] - Prefers receiving complete, production-ready deliverables in a single response rather than iterative back-and-forth where avoidable.
+[unknown] - Prefers downloadable file formats (PDF, markdown, HTML) for substantial deliverables.
+[unknown] - Works across multiple client projects simultaneously; brief project context should be retained to avoid re-explanation.
+[unknown] - Favors minimal, premium, modern aesthetics in design work — thin fonts, clean layouts, no clichéd industry iconography.
+[unknown] - Prefers AI image generation prompts formatted for Google AI/Gemini as primary target, with Midjourney/Firefly/DALL-E as secondary options.
+[unknown] - Uses skills library approach: loads named skills before executing related tasks.
+[unknown] - Direct and task-focused communication style; provides brief instructions and expects Claude to fill in professional judgment.
+This is the complete set based on all available conversation summaries provided. No additional memories remain.
+
+Tell Claude what to remember or forget...
+
+Manage edits
+1
+Settings
+Settings
+Search
+
+General
+
+Account
+
+Privacy
+
+Billing
+
+Usage
+
+Capabilities
+
+Connectors
+
+Claude Code
+
+Cowork
+
+Claude in Chrome
+Beta
+Desktop app
+
+General
+
+Extensions
+
+Developer
+Memory
+Search and reference chats
+Allow Claude to search for relevant details in past chats. Learn more.
+
+
+Generate memory from chat history
+Allow Claude to remember relevant context from your chats. This setting controls memory for both chats and projects. Learn more.
+
+
+
+View and manage memory · Updated 9 seconds ago
+Import memory from other AI providers
+Bring relevant context and data from another AI provider to Claude. We'll provide a prompt you can use to fetch the memory from your other account. Learn more
+General
+Tool access mode
+Controls how connector tools are loaded in new conversations.
+
+Load tools when needed
+on
+Connector discovery
+Let Claude surface connectors from the directory that may be relevant to your conversation.
+
+
+Visuals
+Artifacts
+Generate code, documents, and designs in a dedicated window alongside your conversation.
+
+
+AI-powered artifacts
+Build apps and interactive documents that use Claude inside the artifact.
+
+
+Inline visualizations
+Allow Claude to generate interactive visualizations, charts, and diagrams directly in the conversation.
+
+
+Code execution and file creation
+Cloud code execution and file creation
+Claude can execute code on a server and create and edit docs, spreadsheets, presentations, PDFs, and data reports. Required for skills.
+
+
+Allow network egress
+Give Claude network access to install packages and libraries in order to perform advanced data analysis, custom visualizations, and specialized file processing. Monitor chats closely as this comes with security risks(opens in new tab).
+
+
+Domain allowlist
+Choose which domains the sandbox can access
+
+Package managers only
+package_managers
+Claude can access common package managers plus any additional domains you specify below. View package manager domains(opens in new tab).
+Additional allowed domains
+example.com or *.example.com
+Skills
+Skills have moved to Customize.
