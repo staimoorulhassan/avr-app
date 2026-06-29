@@ -56,6 +56,9 @@ export class CallRecord {
   @Column({ type: 'varchar', length: 200, nullable: true })
   aiSessionId: string | null;
 
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  vapiCallId: string | null;
+
   @Column({ type: 'varchar', length: 500, nullable: true })
   recordingRef: string | null;
 

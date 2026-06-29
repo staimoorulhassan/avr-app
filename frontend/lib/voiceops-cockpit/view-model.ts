@@ -12,19 +12,19 @@ export function getTopFailure(input: {
   stoppedAgentsCount: number;
   exitedContainersCount: number;
   callErrorCount: number;
-  trunksCount: number;
+  vicidialConnected: boolean;
 }): TopFailure | null {
-  if (input.stoppedAgentsCount > 0) {
-    return { key: 'agents', count: input.stoppedAgentsCount };
-  }
   if (input.exitedContainersCount > 0) {
     return { key: 'containers', count: input.exitedContainersCount };
   }
+  if (!input.vicidialConnected) {
+    return { key: 'vicidial', count: 0 };
+  }
+  if (input.stoppedAgentsCount > 0) {
+    return { key: 'agents', count: input.stoppedAgentsCount };
+  }
   if (input.callErrorCount > 0) {
     return { key: 'calls', count: input.callErrorCount };
-  }
-  if (input.trunksCount === 0) {
-    return { key: 'trunks', count: 0 };
   }
   return null;
 }

@@ -4,6 +4,8 @@ import {
   Post,
   Param,
   Body,
+  Query,
+  Res,
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
@@ -14,12 +16,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Response } from 'express';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { CallRecord, CallDirection } from '../entities/call-record.entity';
+import { CallEvent } from '../entities/call-event.entity';
 import { S3Service } from '../storage/s3.service';
 import { VapiOutboundService } from '../ai-agent/vapi-outbound.service';
 import { DncGateService } from '../compliance/dnc-gate.service';
 import { ConferenceService } from '../telephony/conference.service';
+import { TransferService } from '../telephony/transfer.service';
 import { CallbackService } from '../callbacks/callbacks.service';
 import { CallbackSchedulerWorker } from '../workers/callback-scheduler.worker';
 
@@ -40,6 +45,25 @@ export interface ManualDialDto {
   phoneNumberId?: string;
 }
 
+export interface TransferDto {
+  phoneNumber: string;
+}
+
+export interface TestCallDto {
+  phoneNumber: string;
+  campaignId: string;
+}
+
+export interface PaginatedCalls {
+  data: CallRecord[];
+  pagination: {
+    total: number;
+    page: number;
+    perPage: number;
+    totalPages: number;
+  };
+}
+
 @UseGuards(JwtAuthGuard)
 @Controller('api/v1/calls')
 export class CallsController {
@@ -48,10 +72,13 @@ export class CallsController {
   constructor(
     @InjectRepository(CallRecord, 'calling')
     private readonly callRecordRepo: Repository<CallRecord>,
+    @InjectRepository(CallEvent, 'calling')
+    private readonly callEventRepo: Repository<CallEvent>,
     private readonly s3: S3Service,
     private readonly vapiOutbound: VapiOutboundService,
     private readonly dncGate: DncGateService,
     private readonly conference: ConferenceService,
+    private readonly transfer: TransferService,
     private readonly callbackService: CallbackService,
     private readonly callbackScheduler: CallbackSchedulerWorker,
   ) {}
@@ -65,11 +92,160 @@ export class CallsController {
       .getMany();
   }
 
+  /** T067 — CSV export. MUST be defined before /:id routes to avoid route conflicts */
+  @Get('export')
+  async exportCalls(
+    @Res() res: Response,
+    @Query('campaignId') campaignId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('disposition') disposition?: string,
+    @Query('status') status?: string,
+  ): Promise<void> {
+    const qb = this.callRecordRepo
+      .createQueryBuilder('cr')
+      .orderBy('cr.dialedAt', 'DESC');
+
+    if (campaignId) qb.andWhere('cr.campaignId = :campaignId', { campaignId });
+    if (from) qb.andWhere('cr.dialedAt >= :from', { from: new Date(from) });
+    if (to) qb.andWhere('cr.dialedAt <= :to', { to: new Date(to) });
+    if (disposition) qb.andWhere('cr.dispositionCode = :disposition', { disposition });
+    if (status) qb.andWhere("cr.direction = :status", { status });
+
+    const records = await qb.getMany();
+
+    const dateStr = new Date().toISOString().split('T')[0];
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="calls-export-${dateStr}.csv"`,
+    );
+
+    // Write CSV header
+    res.write(
+      'call_id,phone_number,campaign_id,started_at,ended_at,duration_seconds,disposition\n',
+    );
+
+    // Write rows
+    for (const r of records) {
+      const row = [
+        r.id,
+        '',              // phone is on Lead, not denormalised here — placeholder
+        r.campaignId,
+        r.dialedAt?.toISOString() ?? '',
+        r.endedAt?.toISOString() ?? '',
+        r.durationSeconds?.toString() ?? '',
+        r.dispositionCode ?? '',
+      ]
+        .map((v) => `"${v.replace(/"/g, '""')}"`)
+        .join(',');
+      res.write(row + '\n');
+    }
+
+    res.end();
+  }
+
+  /** T060 — Test call */
+  @Post('test')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async testCall(
+    @Body() dto: TestCallDto,
+  ): Promise<{ callId: string; vapiCallId: string }> {
+    if (!dto.phoneNumber?.trim()) {
+      throw new BadRequestException('phoneNumber is required');
+    }
+    if (!dto.campaignId?.trim()) {
+      throw new BadRequestException('campaignId is required');
+    }
+
+    const record = await this.callRecordRepo.save(
+      this.callRecordRepo.create({
+        leadId: '00000000-0000-0000-0000-000000000000', // test sentinel
+        campaignId: dto.campaignId.trim(),
+        dialedAt: new Date(),
+        direction: CallDirection.OUTBOUND,
+        dispositionCode: 'test',
+      }),
+    );
+
+    // Best-effort dial — vapiOutbound requires assistantId which is on campaign.
+    // For a test call we use VAPI_ASSISTANT_ID from env if no campaign is resolved.
+    let vapiCallId = 'test-not-dialed';
+    try {
+      vapiCallId = await this.vapiOutbound.dial({
+        phone: dto.phoneNumber.trim(),
+        assistantId: process.env.VAPI_ASSISTANT_ID ?? '',
+      });
+      await this.callRecordRepo.update(record.id, { aiSessionId: vapiCallId });
+    } catch (err) {
+      this.logger.warn(`Test call VAPI dial failed (non-fatal): ${String(err)}`);
+    }
+
+    return { callId: record.id, vapiCallId };
+  }
+
+  /** T011 updated — paginated GET with filters */
   @Get()
-  async getCalls(): Promise<CallRecord[]> {
-    return this.callRecordRepo.find({
-      order: { dialedAt: 'DESC' },
-      take: 100,
+  async getCalls(
+    @Query('page') pageStr?: string,
+    @Query('perPage') perPageStr?: string,
+    @Query('campaignId') campaignId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('disposition') disposition?: string,
+    @Query('status') status?: string,
+  ): Promise<PaginatedCalls> {
+    const page = Math.max(1, parseInt(pageStr ?? '1', 10) || 1);
+    const perPage = Math.min(200, Math.max(1, parseInt(perPageStr ?? '25', 10) || 25));
+
+    const qb = this.callRecordRepo
+      .createQueryBuilder('cr')
+      .orderBy('cr.dialedAt', 'DESC');
+
+    if (campaignId) qb.andWhere('cr.campaignId = :campaignId', { campaignId });
+    if (from) qb.andWhere('cr.dialedAt >= :from', { from: new Date(from) });
+    if (to) qb.andWhere('cr.dialedAt <= :to', { to: new Date(to) });
+    if (disposition) qb.andWhere('cr.dispositionCode = :disposition', { disposition });
+    if (status) qb.andWhere('cr.direction = :status', { status });
+
+    const total = await qb.getCount();
+    const data = await qb
+      .skip((page - 1) * perPage)
+      .take(perPage)
+      .getMany();
+
+    return {
+      data,
+      pagination: {
+        total,
+        page,
+        perPage,
+        totalPages: Math.ceil(total / perPage),
+      },
+    };
+  }
+
+  @Get(':id/transcript')
+  async getTranscript(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<unknown[]> {
+    // No Transcript entity currently exists in the calling module.
+    // Return an empty array as a stable placeholder until T-transcript is implemented.
+    const record = await this.callRecordRepo.findOne({ where: { id } });
+    if (!record) throw new NotFoundException(`Call ${id} not found`);
+    return [];
+  }
+
+  @Get(':id/events')
+  async getCallEvents(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CallEvent[]> {
+    const record = await this.callRecordRepo.findOne({ where: { id } });
+    if (!record) throw new NotFoundException(`Call ${id} not found`);
+
+    return this.callEventRepo.find({
+      where: { callId: id },
+      order: { timestamp: 'ASC' },
     });
   }
 
@@ -134,6 +310,18 @@ export class CallsController {
     return { url, expiresIn: 900 };
   }
 
+  @Post(':id/transfer')
+  @HttpCode(HttpStatus.OK)
+  async initiateTransfer(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: TransferDto,
+  ): Promise<{ success: boolean; message?: string }> {
+    if (!dto.phoneNumber?.trim()) {
+      throw new BadRequestException('phoneNumber is required');
+    }
+    return this.transfer.initiateTransfer(id, dto.phoneNumber.trim());
+  }
+
   @Post(':id/takeover')
   @HttpCode(HttpStatus.OK)
   async takeover(
@@ -155,7 +343,6 @@ export class CallsController {
     @Body('campaignId') campaignId: string,
     @Body('agentId') agentId: string,
   ): Promise<{ callRecordId: string; status: 'queued' }> {
-    // Preview dial creates a call record and queues the dial
     const record = await this.callRecordRepo.save(
       this.callRecordRepo.create({
         leadId,

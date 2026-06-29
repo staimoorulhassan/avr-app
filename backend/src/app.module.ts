@@ -18,6 +18,7 @@ import { RecordingsModule } from './recordings/recordings.module';
 import { AppSettingsModule } from './app-settings/app-settings.module';
 import { CallingModule } from './calling/calling.module';
 import { VicidialModule } from './vicidial/vicidial.module';
+import { StsProviderModule } from './sts-provider/sts-provider.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { VicidialModule } from './vicidial/vicidial.module';
     AppSettingsModule,
     CallingModule,
     VicidialModule,
+    StsProviderModule,
   ],
   controllers: [AppController],
   providers: [

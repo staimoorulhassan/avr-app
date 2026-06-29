@@ -77,6 +77,21 @@ export class AmiClientService
     await this.action({ Action: 'Hangup', Channel: channel });
   }
 
+  async originate(channel: string, exten: string, context: string): Promise<void> {
+    await this.action({
+      Action: 'Originate',
+      Channel: channel,
+      Exten: exten,
+      Context: context,
+      Priority: '1',
+      Async: 'true',
+    });
+  }
+
+  async ping(): Promise<void> {
+    await this.action({ Action: 'Ping' });
+  }
+
   private connect(): void {
     if (this.destroyed) return;
     this.logger.log(`Connecting to AMI at ${this.host}:${this.port}...`);

@@ -34,7 +34,7 @@ export class TrunksService {
       throw new ConflictException('Trunk name already exists');
     }
 
-    const password = randomBytes(12).toString('base64url');
+    const password = dto.password || randomBytes(12).toString('base64url');
 
     const transport = dto.transport ?? 'udp';
     const codecs = this.normalizeCodecs(dto.codecs);
@@ -44,6 +44,11 @@ export class TrunksService {
       password,
       transport,
       codecs,
+      sip_server: dto.sip_server,
+      username: dto.username,
+      caller_id_number: dto.caller_id_number,
+      caller_id_name: dto.caller_id_name,
+      trunk_type: dto.trunk_type ?? 'peer',
     });
     const saved = await this.trunksRepository.save(trunk);
 
@@ -86,6 +91,10 @@ export class TrunksService {
       trunk.name = newName;
     }
 
+    if (dto.password !== undefined) {
+      trunk.password = dto.password;
+    }
+
     if (dto.transport && dto.transport !== trunk.transport) {
       trunk.transport = dto.transport;
     }
@@ -94,6 +103,26 @@ export class TrunksService {
       trunk.codecs = this.normalizeCodecs(dto.codecs);
     } else {
       trunk.codecs = this.normalizeCodecs(trunk.codecs);
+    }
+
+    if (dto.sip_server !== undefined) {
+      trunk.sip_server = dto.sip_server;
+    }
+
+    if (dto.username !== undefined) {
+      trunk.username = dto.username;
+    }
+
+    if (dto.caller_id_number !== undefined) {
+      trunk.caller_id_number = dto.caller_id_number;
+    }
+
+    if (dto.caller_id_name !== undefined) {
+      trunk.caller_id_name = dto.caller_id_name;
+    }
+
+    if (dto.trunk_type !== undefined) {
+      trunk.trunk_type = dto.trunk_type;
     }
 
     const saved = await this.trunksRepository.save(trunk);

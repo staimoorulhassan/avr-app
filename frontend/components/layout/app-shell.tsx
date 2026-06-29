@@ -24,6 +24,7 @@ import {
   ContactRound,
   Megaphone,
   BarChart3,
+  AudioLines,
   type LucideIcon,
 } from "lucide-react";
 import { PropsWithChildren, useEffect, useMemo, useState } from "react";
@@ -97,6 +98,11 @@ export function AppShell({ children }: PropsWithChildren) {
         href: "/providers",
         label: dictionary.navigation.providers,
         icon: Server,
+      },
+      {
+        href: "/ai-provider",
+        label: dictionary.navigation.aiProvider,
+        icon: AudioLines,
       },
       { href: "/agents", label: dictionary.navigation.agents, icon: Bot },
     ],

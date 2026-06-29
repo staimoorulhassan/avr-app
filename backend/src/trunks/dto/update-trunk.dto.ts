@@ -15,6 +15,10 @@ export class UpdateTrunkDto {
   name?: string;
 
   @IsOptional()
+  @IsString()
+  password?: string;
+
+  @IsOptional()
   @IsIn(['udp', 'tcp'])
   transport?: 'udp' | 'tcp';
 
@@ -24,4 +28,24 @@ export class UpdateTrunkDto {
     message: 'Invalid codecs list',
   })
   codecs?: string;
+
+  @IsOptional()
+  @IsString()
+  sip_server?: string;
+
+  @IsOptional()
+  @IsString()
+  username?: string;
+
+  @IsOptional()
+  @IsString()
+  caller_id_number?: string;
+
+  @IsOptional()
+  @IsString()
+  caller_id_name?: string;
+
+  @IsOptional()
+  @IsIn(['peer', 'registration'])
+  trunk_type?: 'peer' | 'registration';
 }

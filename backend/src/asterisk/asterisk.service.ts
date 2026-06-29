@@ -395,6 +395,68 @@ export class AsteriskService {
   private buildTrunkBlock(trunk: Trunk): string {
     const codecs = this.normalizeCodecs(trunk.codecs);
 
+    if (trunk.trunk_type === 'peer' && trunk.sip_server) {
+      return this.buildPeerTrunkBlock(trunk, codecs);
+    }
+
+    return this.buildRegistrationTrunkBlock(trunk, codecs);
+  }
+
+  private buildPeerTrunkBlock(trunk: Trunk, codecs: string): string {
+    const sipHost = trunk.sip_server?.replace(/^sip:/, '');
+    const username = trunk.username || trunk.id;
+
+    const endpointSection = [
+      `[${trunk.id}]`,
+      'type=endpoint',
+      `transport=transport-${trunk.transport || 'udp'}`,
+      `context=${process.env.TENANT || 'demo'}`,
+      'disallow=all',
+      `allow=${codecs}`,
+      `outbound_auth=${trunk.id}`,
+      `aors=${trunk.id}`,
+      trunk.caller_id_number ? `from_user=${trunk.caller_id_number}` : null,
+      trunk.caller_id_name ? `callerid=${trunk.caller_id_name} <${trunk.caller_id_number || 'unknown'}>` : null,
+      'direct_media=no',
+      'trust_id_outbound=yes',
+      'send_pai=yes',
+      'send_rpid=yes',
+    ].filter(Boolean) as string[];
+
+    const authSection = [
+      `[${trunk.id}]`,
+      'type=auth',
+      'auth_type=userpass',
+      `username=${username}`,
+      `password=${trunk.password}`,
+    ];
+
+    const aorSection = [
+      `[${trunk.id}]`,
+      'type=aor',
+      `contact=sip:${sipHost}`,
+      'qualify_frequency=60',
+    ];
+
+    const identifySection = [
+      `[${trunk.id}]`,
+      'type=identify',
+      `endpoint=${trunk.id}`,
+      `match=${sipHost}`,
+    ];
+
+    return [
+      ...endpointSection,
+      '',
+      ...authSection,
+      '',
+      ...aorSection,
+      '',
+      ...identifySection,
+    ].join('\n');
+  }
+
+  private buildRegistrationTrunkBlock(trunk: Trunk, codecs: string): string {
     const endpointSection = [
       `[${trunk.id}]`,
       'type=endpoint',

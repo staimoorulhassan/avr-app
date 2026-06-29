@@ -39,6 +39,15 @@ export interface CallSummaryResponse {
   averageDurationSeconds: number;
 }
 
+export interface VicidialStatusDto {
+  connected: boolean;
+  mysqlConnected: boolean;
+  serverUrl: string;
+  agents: number;
+  activeCalls: number;
+  campaignCount: number;
+}
+
 export interface CockpitSnapshot {
   agents: AgentDto[];
   trunks: TrunkDto[];
@@ -46,9 +55,10 @@ export interface CockpitSnapshot {
   calls: CallSummaryDto[];
   summary: CallSummaryResponse;
   callErrorCount: number;
+  vicidialStatus: VicidialStatusDto | null;
 }
 
-export type TopFailureKind = 'agents' | 'containers' | 'calls' | 'trunks';
+export type TopFailureKind = 'agents' | 'containers' | 'calls' | 'vicidial';
 
 export interface TopFailure {
   key: TopFailureKind;

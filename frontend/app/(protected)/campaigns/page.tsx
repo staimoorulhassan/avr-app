@@ -61,6 +61,7 @@ export default function CampaignsPage() {
   const [viciLoading, setViciLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMap, setActionMap] = useState<Record<string, boolean>>({});
+  const [viciToggling, setViciToggling] = useState<Record<string, boolean>>({});
   const [dialOpen, setDialOpen] = useState(false);
   const [dialPhone, setDialPhone] = useState('');
   const [dialCampaign, setDialCampaign] = useState('');
@@ -106,6 +107,23 @@ export default function CampaignsPage() {
       setError(resolveApiErrorMessage(err, {}));
     } finally {
       setActionMap((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const toggleVicidialCampaign = async (id: string, currentlyActive: boolean) => {
+    setViciToggling((p) => ({ ...p, [id]: true }));
+    try {
+      await apiFetch(`/api/v1/vicidial/campaigns/${id}/toggle`, {
+        method: 'POST',
+        body: JSON.stringify({ active: !currentlyActive }),
+      });
+      setVicidialCampaigns((prev) =>
+        prev.map((c) => c.id === id ? { ...c, active: !currentlyActive } : c),
+      );
+    } catch (err) {
+      setError(resolveApiErrorMessage(err, {}));
+    } finally {
+      setViciToggling((p) => ({ ...p, [id]: false }));
     }
   };
 
@@ -195,9 +213,19 @@ export default function CampaignsPage() {
                       <TableCell className="text-sm">{c.dialMethod}</TableCell>
                       <TableCell className="font-mono text-sm">{c.callerId || '—'}</TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" variant="outline" onClick={() => openDial(c.id)}>
-                          <PhoneCall className="mr-1 h-3 w-3" /> Manual Dial
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant={c.active ? 'secondary' : 'default'}
+                            disabled={!!viciToggling[c.id]}
+                            onClick={() => void toggleVicidialCampaign(c.id, c.active)}
+                          >
+                            {viciToggling[c.id] ? '…' : c.active ? <><Pause className="mr-1 h-3 w-3" />Deactivate</> : <><Play className="mr-1 h-3 w-3" />Activate</>}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => openDial(c.id)}>
+                            <PhoneCall className="mr-1 h-3 w-3" /> Manual Dial
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

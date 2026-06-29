@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/lib/auth';
 import { LanguageProvider } from '@/lib/i18n';
 import { PublicEnvScript } from 'next-runtime-env';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'AVR Admin',
@@ -25,6 +26,7 @@ export default function RootLayout({
           <LanguageProvider>
             <AuthProvider>{children}</AuthProvider>
           </LanguageProvider>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

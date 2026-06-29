@@ -38,6 +38,7 @@ export const enDictionary = {
     dashboard: 'Overview',
     users: 'Users',
     providers: 'Providers',
+    aiProvider: 'AI Voice',
     agents: 'Agents',
     phones: 'Phones',
     numbers: 'Numbers',
@@ -271,6 +272,9 @@ export const enDictionary = {
       humeaiWelcomeMessage: 'HumeAI welcome message',
       humeaiInstructions: 'HumeAI instructions',
       humeaiWsUrl: 'HumeAI WebSocket URL',
+      vapiPrivateKey: 'VAPI private key',
+      vapiPublicKey: 'VAPI public key',
+      vapiAssistantId: 'VAPI assistant ID',
       agentPrompt: 'Agent prompt',
       speechRecognitionModel: 'Speech recognition model',
       speechRecognitionLanguage: 'Speech recognition language',
@@ -387,6 +391,10 @@ export const enDictionary = {
         label: 'HumeAI Speech-to-Speech',
         description:
           'AVR container powered by HumeAI EVI. API key required; optional config ID overrides voice and instructions.',
+      },
+      stsVapi: {
+        label: 'VAPI Speech-to-Speech',
+        description: 'AVR container powered by VAPI. Requires private key and assistant ID.',
       },
       asrDeepgram: {
         label: 'Deepgram ASR',

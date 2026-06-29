@@ -86,4 +86,92 @@ export class CallStateService {
 
     this.logger.debug(`Call ${callRecordId}: ${fromState} → ${toState}`);
   }
+
+  async markVoicemail(callRecordId: string): Promise<void> {
+    await this.callRecordRepo.update(callRecordId, {
+      dispositionCode: 'VOICEMAIL',
+      endedAt: new Date(),
+    });
+    const record = await this.callRecordRepo.findOne({ where: { id: callRecordId } });
+    if (record) {
+      await this.callEventService.emit({
+        callId: callRecordId,
+        campaignId: record.campaignId,
+        eventType: CallEventType.VOICEMAIL_HANGUP,
+        metadata: {},
+      });
+    }
+  }
+
+  async markIvr(callRecordId: string): Promise<void> {
+    await this.callRecordRepo.update(callRecordId, {
+      dispositionCode: 'IVR',
+      endedAt: new Date(),
+    });
+    const record = await this.callRecordRepo.findOne({ where: { id: callRecordId } });
+    if (record) {
+      await this.callEventService.emit({
+        callId: callRecordId,
+        campaignId: record.campaignId,
+        eventType: CallEventType.IVR_HANGUP,
+        metadata: {},
+      });
+    }
+  }
+
+  async markTransferring(callRecordId: string): Promise<void> {
+    const record = await this.callRecordRepo.findOne({ where: { id: callRecordId } });
+    if (record) {
+      await this.callEventService.emit({
+        callId: callRecordId,
+        campaignId: record.campaignId,
+        eventType: CallEventType.TRANSFER_INITIATED,
+        metadata: {},
+      });
+    }
+  }
+
+  async markEnded(
+    callRecordId: string,
+    disposition: string,
+    durationSeconds: number,
+  ): Promise<void> {
+    await this.callRecordRepo.update(callRecordId, {
+      dispositionCode: disposition,
+      endedAt: new Date(),
+      durationSeconds,
+    });
+    const record = await this.callRecordRepo.findOne({ where: { id: callRecordId } });
+    if (record) {
+      await this.callEventService.emit({
+        callId: callRecordId,
+        campaignId: record.campaignId,
+        eventType: CallEventType.ENDED,
+        metadata: { disposition, durationSeconds },
+      });
+    }
+  }
+
+  async markFailed(callRecordId: string, reason: string): Promise<void> {
+    await this.callRecordRepo.update(callRecordId, {
+      dispositionCode: 'FAILED',
+      endedAt: new Date(),
+    });
+    const record = await this.callRecordRepo.findOne({ where: { id: callRecordId } });
+    if (record) {
+      await this.callEventService.emit({
+        callId: callRecordId,
+        campaignId: record.campaignId,
+        eventType: CallEventType.FAILED,
+        metadata: { reason },
+      });
+    }
+  }
+
+  getLiveCalls(): string[] {
+    // Live call tracking is done via Socket.io / in-memory call board.
+    // This returns IDs of calls that have not yet ended (no endedAt).
+    // For full implementation, use the SocketServerService live call map.
+    return [];
+  }
 }

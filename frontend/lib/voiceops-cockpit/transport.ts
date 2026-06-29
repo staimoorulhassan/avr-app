@@ -7,6 +7,7 @@ import type {
   CockpitSnapshot,
   DockerContainerDto,
   TrunkDto,
+  VicidialStatusDto,
 } from './types';
 
 function isFailureEvent(detail: CallDetailDto): boolean {
@@ -34,7 +35,8 @@ export async function fetchCockpitSnapshot(
   }
   const query = params.toString();
 
-  const [agentsRes, summaryData, callsResponse, trunksRes, dockerRes] = await Promise.all([
+  // Use allSettled so a single failing endpoint doesn't black out the whole dashboard
+  const [agentsRes, summaryRes, callsRes, dockerRes, vicidialRes] = await Promise.allSettled([
     apiFetch<PaginatedResponse<AgentDto>>('/agents', {
       query: { page: 1, limit: 100 },
       paginated: true,
@@ -43,14 +45,22 @@ export async function fetchCockpitSnapshot(
     apiFetch<PaginatedResponse<CallSummaryDto>>(`/webhooks/calls?${query}&page=1&limit=20`, {
       paginated: true,
     }),
-    apiFetch<PaginatedResponse<TrunkDto>>('/trunks', {
-      query: { page: 1, limit: 100 },
-      paginated: true,
-    }),
     apiFetch<DockerContainerDto[]>('/docker/containers'),
+    apiFetch<VicidialStatusDto>('/api/v1/vicidial/status'),
   ]);
 
-  const calls = callsResponse.data ?? [];
+  const agentsData: AgentDto[] = agentsRes.status === 'fulfilled' ? (agentsRes.value.data ?? []) : [];
+  const summaryData: CallSummaryResponse =
+    summaryRes.status === 'fulfilled'
+      ? summaryRes.value
+      : { totalCalls: 0, averageDurationSeconds: 0 };
+  const calls: CallSummaryDto[] =
+    callsRes.status === 'fulfilled' ? (callsRes.value.data ?? []) : [];
+  const containersRaw: DockerContainerDto[] =
+    dockerRes.status === 'fulfilled' ? dockerRes.value : [];
+  const vicidialStatus: VicidialStatusDto | null =
+    vicidialRes.status === 'fulfilled' ? vicidialRes.value : null;
+
   const details = await Promise.allSettled(
     calls.slice(0, 10).map((call) => apiFetch<CallDetailDto>(`/webhooks/calls/${call.id}`)),
   );
@@ -62,12 +72,18 @@ export async function fetchCockpitSnapshot(
     return isFailureEvent(result.value) ? count + 1 : count;
   }, 0);
 
+  // Include both avr- and acs- prefixed containers (avr-core, avr-ami, acs-postgres, acs-redis …)
+  const containers = containersRaw.filter(
+    (c) => c.name.startsWith('/avr-') || c.name.startsWith('/acs-'),
+  );
+
   return {
-    agents: agentsRes.data,
+    agents: agentsData,
     summary: summaryData,
     calls,
-    trunks: trunksRes.data ?? [],
-    containers: dockerRes.filter((container) => container.name.startsWith('/avr-')),
+    trunks: [] as TrunkDto[],
+    containers,
     callErrorCount,
+    vicidialStatus,
   };
 }

@@ -19,6 +19,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import Link from 'next/link';
+import { DispositionBadge, StatusBadge } from '@/components/calling/badges';
+import {
+  Select as FilterSelect,
+  SelectContent as FilterSelectContent,
+  SelectItem as FilterSelectItem,
+  SelectTrigger as FilterSelectTrigger,
+  SelectValue as FilterSelectValue,
+} from '@/components/ui/select';
 
 interface CallSummaryDto {
   id: string;
@@ -26,6 +35,9 @@ interface CallSummaryDto {
   agentId?: string | null;
   startedAt: string | null;
   endedAt: string | null;
+  status?: string | null;
+  disposition?: string | null;
+  campaignId?: string | null;
 }
 
 interface CallEventDto {
@@ -79,7 +91,16 @@ export default function CallsPage() {
     uuid: '',
     startedFrom: '',
     startedTo: '',
+    disposition: '',
+    campaignId: '',
   });
+  const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    apiFetch<{ id: string; name: string }[] | { data: { id: string; name: string }[] }>('/api/v1/campaigns')
+      .then((r) => setCampaigns(Array.isArray(r) ? r : r.data ?? []))
+      .catch(() => {/* ignore */});
+  }, []);
   const [sort, setSort] = useState<{ field: 'startedAt' | 'endedAt'; direction: 'asc' | 'desc' }>({
     field: 'startedAt',
     direction: 'desc',
@@ -352,6 +373,17 @@ export default function CallsPage() {
     [audioMap, dictionary.calls.errors.authRequired, dictionary.calls.errors.play],
   );
 
+  const exportUrl = (() => {
+    const p = new URLSearchParams();
+    if (filters.uuid) p.set('uuid', filters.uuid);
+    if (filters.startedFrom) p.set('startedFrom', filters.startedFrom);
+    if (filters.startedTo) p.set('startedTo', filters.startedTo);
+    if (filters.disposition) p.set('disposition', filters.disposition);
+    if (filters.campaignId) p.set('campaignId', filters.campaignId);
+    const qs = p.toString();
+    return `/api/v1/calls/export${qs ? '?' + qs : ''}`;
+  })();
+
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -359,6 +391,13 @@ export default function CallsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{dictionary.calls.title}</h1>
           <p className="text-sm text-muted-foreground">{dictionary.calls.subtitle}</p>
         </div>
+        <a
+          href={exportUrl}
+          download
+          className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground"
+        >
+          <Download className="h-4 w-4" /> Export CSV
+        </a>
         <Button
           variant="outline"
           onClick={() => loadCalls()}
@@ -395,6 +434,38 @@ export default function CallsPage() {
                 setFilters((prev) => ({ ...prev, startedTo: event.target.value }))
               }
             />
+            <FilterSelect
+              value={filters.disposition || 'all'}
+              onValueChange={(v) => setFilters((prev) => ({ ...prev, disposition: v === 'all' ? '' : v }))}
+            >
+              <FilterSelectTrigger>
+                <FilterSelectValue placeholder="Disposition" />
+              </FilterSelectTrigger>
+              <FilterSelectContent>
+                <FilterSelectItem value="all">All Dispositions</FilterSelectItem>
+                <FilterSelectItem value="answered">Answered</FilterSelectItem>
+                <FilterSelectItem value="voicemail">Voicemail</FilterSelectItem>
+                <FilterSelectItem value="transferred">Transferred</FilterSelectItem>
+                <FilterSelectItem value="failed">Failed</FilterSelectItem>
+                <FilterSelectItem value="opted_out">Opted Out</FilterSelectItem>
+              </FilterSelectContent>
+            </FilterSelect>
+            {campaigns.length > 0 && (
+              <FilterSelect
+                value={filters.campaignId || 'all'}
+                onValueChange={(v) => setFilters((prev) => ({ ...prev, campaignId: v === 'all' ? '' : v }))}
+              >
+                <FilterSelectTrigger>
+                  <FilterSelectValue placeholder="Campaign" />
+                </FilterSelectTrigger>
+                <FilterSelectContent>
+                  <FilterSelectItem value="all">All Campaigns</FilterSelectItem>
+                  {campaigns.map((c) => (
+                    <FilterSelectItem key={c.id} value={c.id}>{c.name}</FilterSelectItem>
+                  ))}
+                </FilterSelectContent>
+              </FilterSelect>
+            )}
           </div>
           <div className="mb-6 flex flex-wrap gap-2">
             <Button
@@ -414,6 +485,8 @@ export default function CallsPage() {
                   uuid: '',
                   startedFrom: '',
                   startedTo: '',
+                  disposition: '',
+                  campaignId: '',
                 };
                 setFilters(cleared);
                 setPagination((prev) => ({ ...prev, page: 1 }));
@@ -465,6 +538,7 @@ export default function CallsPage() {
                     </TableHead>
                     <TableHead>{dictionary.calls.table.duration}</TableHead>
                     <TableHead>{dictionary.calls.table.status}</TableHead>
+                    <TableHead>Disposition</TableHead>
                     <TableHead className="text-right">{dictionary.calls.table.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -475,7 +549,9 @@ export default function CallsPage() {
                         className="max-w-[140px] truncate font-mono text-xs text-muted-foreground"
                         title={call.uuid}
                       >
-                        {call.uuid}
+                        <Link href={`/calls/${call.id}`} className="hover:underline">
+                          {call.uuid}
+                        </Link>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-muted-foreground">
                         <span
@@ -516,9 +592,16 @@ export default function CallsPage() {
                       <TableCell>{formatDateTime(call.endedAt)}</TableCell>
                       <TableCell>{formatDuration(call.startedAt, call.endedAt)}</TableCell>
                       <TableCell>
-                        {isCompleted(call)
-                          ? dictionary.calls.events.call_ended
-                          : dictionary.calls.events.call_started}
+                        {call.status ? (
+                          <StatusBadge status={call.status} />
+                        ) : isCompleted(call) ? (
+                          dictionary.calls.events.call_ended
+                        ) : (
+                          dictionary.calls.events.call_started
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <DispositionBadge disposition={call.disposition} />
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">

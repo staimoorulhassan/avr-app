@@ -6,11 +6,14 @@ import { Phone, PhoneOff, Clock, User, Megaphone, Wifi, WifiOff } from 'lucide-r
 import { apiFetch } from '@/lib/api';
 import { resolveApiErrorMessage } from '@/lib/resolve-api-error';
 import { useCallState } from '@/hooks/useCallState';
+import { TranscriptPane } from '@/components/calling/transcript-pane';
+import { useTranscript } from '@/hooks/use-transcript';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 
 interface Disposition {
   code: string;
@@ -68,6 +71,12 @@ export default function AgentPanelPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [testPhone, setTestPhone] = useState('');
+  const [testCampaignId, setTestCampaignId] = useState('');
+  const [testCallId, setTestCallId] = useState<string | null>(null);
+  const [testCalling, setTestCalling] = useState(false);
+  const [testError, setTestError] = useState<string | null>(null);
+  const { turns } = useTranscript(testCallId);
 
   useEffect(() => {
     if (call) {
@@ -77,6 +86,23 @@ export default function AgentPanelPage() {
       setError(null);
     }
   }, [call?.id]);
+
+  const handleTestCall = async () => {
+    if (!testPhone || !testCampaignId) return;
+    setTestCalling(true);
+    setTestError(null);
+    try {
+      const result = await apiFetch<{ id: string }>('/api/v1/calls/test', {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber: testPhone, campaignId: testCampaignId }),
+      });
+      setTestCallId(result.id);
+    } catch (err) {
+      setTestError(resolveApiErrorMessage(err, {}));
+    } finally {
+      setTestCalling(false);
+    }
+  };
 
   const handleBarge = async () => {
     if (!call) return;
@@ -224,6 +250,49 @@ export default function AgentPanelPage() {
           </Card>
         </div>
       )}
+      {/* Test Call Section */}
+      <Card className="border-border/60">
+        <CardHeader>
+          <CardTitle>Test Call</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {testError ? <p className="text-xs text-destructive">{testError}</p> : null}
+          <div className="flex flex-wrap gap-3">
+            <Input
+              placeholder="Campaign ID"
+              value={testCampaignId}
+              onChange={(e) => setTestCampaignId(e.target.value)}
+              className="w-48"
+            />
+            <Input
+              placeholder="Phone number"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+              className="w-48"
+            />
+            <Button
+              variant="outline"
+              disabled={!testPhone || !testCampaignId || testCalling}
+              onClick={handleTestCall}
+            >
+              {testCalling ? 'Calling…' : 'Make Test Call'}
+            </Button>
+          </div>
+          {testCallId ? (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground font-mono">Call ID: {testCallId}</p>
+              <Card className="border-border/40">
+                <CardHeader className="pb-1 pt-3">
+                  <CardTitle className="text-sm">Live Transcript</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <TranscriptPane turns={turns} />
+                </CardContent>
+              </Card>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
     </motion.div>
   );
 }

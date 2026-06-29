@@ -38,6 +38,7 @@ export const itDictionary = {
     dashboard: 'Panoramica',
     users: 'Utenti',
     providers: 'Provider',
+    aiProvider: 'Voce AI',
     agents: 'Agenti',
     phones: 'Telefoni',
     numbers: 'Numerazioni',
@@ -271,6 +272,9 @@ export const itDictionary = {
       humeaiWelcomeMessage: 'Messaggio di benvenuto HumeAI',
       humeaiInstructions: 'Istruzioni HumeAI',
       humeaiWsUrl: 'URL WebSocket HumeAI',
+      vapiPrivateKey: 'VAPI chiave privata',
+      vapiPublicKey: 'VAPI chiave pubblica',
+      vapiAssistantId: 'VAPI ID assistente',
       agentPrompt: "Prompt dell'agente",
       speechRecognitionModel: 'Modello riconoscimento vocale',
       speechRecognitionLanguage: 'Lingua riconoscimento vocale',
@@ -388,6 +392,10 @@ export const itDictionary = {
         label: 'HumeAI Speech-to-Speech',
         description:
           "Container AVR basato su HumeAI EVI. API key obbligatoria; l'ID config remoto sostituisce voce e istruzioni.",
+      },
+      stsVapi: {
+        label: 'VAPI Speech-to-Speech',
+        description: 'Container AVR basato su VAPI. Richiede chiave privata e ID assistente.',
       },
       asrDeepgram: {
         label: 'Deepgram ASR',

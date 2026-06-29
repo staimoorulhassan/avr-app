@@ -2,24 +2,34 @@ import { describe, expect, it } from 'vitest';
 import { getFailingComponentsCount, getTopFailure } from './view-model';
 
 describe('voiceops cockpit view-model', () => {
-  it('prioritizes stopped agents over other failures', () => {
+  it('prioritizes exited containers over other failures', () => {
     const result = getTopFailure({
       stoppedAgentsCount: 2,
       exitedContainersCount: 3,
       callErrorCount: 4,
-      trunksCount: 1,
+      vicidialConnected: true,
     });
-    expect(result).toEqual({ key: 'agents', count: 2 });
+    expect(result).toEqual({ key: 'containers', count: 3 });
   });
 
-  it('returns trunk failure when no failures exist and no trunks are configured', () => {
+  it('returns vicidial failure when ViciDial is disconnected', () => {
     const result = getTopFailure({
       stoppedAgentsCount: 0,
       exitedContainersCount: 0,
       callErrorCount: 0,
-      trunksCount: 0,
+      vicidialConnected: false,
     });
-    expect(result).toEqual({ key: 'trunks', count: 0 });
+    expect(result).toEqual({ key: 'vicidial', count: 0 });
+  });
+
+  it('returns null when all systems healthy', () => {
+    const result = getTopFailure({
+      stoppedAgentsCount: 0,
+      exitedContainersCount: 0,
+      callErrorCount: 0,
+      vicidialConnected: true,
+    });
+    expect(result).toBeNull();
   });
 
   it('computes failing component aggregate', () => {

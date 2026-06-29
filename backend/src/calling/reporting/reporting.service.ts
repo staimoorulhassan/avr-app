@@ -194,6 +194,44 @@ export class ReportingService {
     return job.id ?? '';
   }
 
+  /**
+   * T106: AMD false-negative rate — calls that answered and ran >30 s but have no ivr_hangup
+   * event and were not intentionally transferred. These are likely voicemails that bypassed AMD.
+   * Expose via GET /calling/reports/amd-fnr?campaignId=&from=&to=
+   */
+  async getAmdFalseNegativeRate(
+    campaignId: string,
+    from: Date,
+    to: Date,
+  ): Promise<{ suspectedFalseNegatives: number; totalDials: number; fnrPercent: number }> {
+    const fnrRows = await this.dataSource.query<Array<{ count: string }>>(
+      `SELECT COUNT(DISTINCT cr.id) AS count
+       FROM call_records cr
+       JOIN call_events ce ON ce.call_id = cr.id AND ce.event_type = 'answered'
+       WHERE cr.campaign_id = $1
+         AND cr.dialed_at >= $2 AND cr.dialed_at <= $3
+         AND cr.disposition_code NOT IN ('IVR','VOICEMAIL','ANS_XFER','ANS_XFER_FAIL')
+         AND EXTRACT(EPOCH FROM (cr.ended_at - cr.dialed_at)) > 30
+         AND NOT EXISTS (
+           SELECT 1 FROM call_events ce2
+           WHERE ce2.call_id = cr.id AND ce2.event_type = 'ivr_hangup'
+         )`,
+      [campaignId, from, to],
+    );
+    const totalRows = await this.dataSource.query<Array<{ count: string }>>(
+      `SELECT COUNT(*) AS count FROM call_records
+       WHERE campaign_id = $1 AND dialed_at >= $2 AND dialed_at <= $3`,
+      [campaignId, from, to],
+    );
+    const suspected = parseInt(fnrRows[0]?.count ?? '0', 10);
+    const total = parseInt(totalRows[0]?.count ?? '0', 10);
+    return {
+      suspectedFalseNegatives: suspected,
+      totalDials: total,
+      fnrPercent: total > 0 ? Math.round((suspected / total) * 10000) / 100 : 0,
+    };
+  }
+
   async streamCsvRows(
     campaignId: string,
     from: Date,

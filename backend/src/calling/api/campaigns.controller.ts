@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Param,
   Body,
   Query,
@@ -10,6 +11,7 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
+  ConflictException,
   UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -119,6 +121,33 @@ export class CampaignsController {
   ): Promise<{ success: boolean }> {
     await this.campaignsService.updateStatus(id, CampaignStatus.COMPLETED);
     return { success: true };
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('organisationId') orgId = '',
+  ): Promise<void> {
+    const campaign = await this.campaignsService.getCampaignById(id, orgId);
+    if (campaign.status === CampaignStatus.ACTIVE) {
+      throw new ConflictException(
+        'Cannot delete an active campaign. Pause or stop it first.',
+      );
+    }
+    await this.campaignRepo.delete(id);
+  }
+
+  @Patch(':id/status')
+  async updateStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('status') status: CampaignStatus,
+  ): Promise<Campaign> {
+    if (!Object.values(CampaignStatus).includes(status)) {
+      throw new BadRequestException(`Invalid status: ${status}`);
+    }
+    await this.campaignsService.updateStatus(id, status);
+    return this.campaignRepo.findOneOrFail({ where: { id } });
   }
 
   @Post(':id/lead-lists')

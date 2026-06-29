@@ -48,6 +48,9 @@ import { RecordingUploadWorker } from './workers/recording-upload.worker';
 import { DialingWorker } from './workers/dialing.worker';
 import { DncImportWorker } from './workers/dnc-import.worker';
 
+// Phase 4 additions
+import { TransferService } from './telephony/transfer.service';
+
 // Phase 5 — US3
 import { AgentCallingService } from './campaigns/agent-calling.service';
 import { ConferenceService } from './telephony/conference.service';
@@ -72,6 +75,10 @@ import { CampaignsController } from './api/campaigns.controller';
 import { CallsController } from './api/calls.controller';
 import { ComplianceController } from './api/compliance.controller';
 import { AgentsController } from './api/agents.controller';
+import { WebhookController } from './api/webhook.controller';
+import { MetricsController } from './api/metrics.controller';
+import { IvrDetectionService } from './telephony/ivr-detection.service';
+import { CallingAuthController } from './api/auth.controller';
 
 const CALLING_ENTITIES = [
   Organisation,
@@ -124,6 +131,9 @@ const CALLING_ENTITIES = [
     ComplianceController,
     AgentsController,
     ReportsController,
+    WebhookController,
+    MetricsController,
+    CallingAuthController,
   ],
   providers: [
     // Phase 2 Foundational
@@ -150,6 +160,7 @@ const CALLING_ENTITIES = [
     RecordingUploadWorker,
     DialingWorker,
     DncImportWorker,
+    TransferService,
     // Phase 5 US3
     AgentCallingService,
     ConferenceService,
@@ -162,6 +173,8 @@ const CALLING_ENTITIES = [
     // Phase 8 US6
     ReportingService,
     ReportExportWorker,
+    // Polish
+    IvrDetectionService,
   ],
   exports: [
     DncGateService,
