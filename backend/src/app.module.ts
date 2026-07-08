@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
@@ -13,8 +14,11 @@ import { NumbersModule } from './numbers/numbers.module';
 import { TrunksModule } from './trunks/trunks.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { RecordingsModule } from './recordings/recordings.module';
+import { VicidialModule } from './vicidial/vicidial.module';
+import { AuditModule } from './audit/audit.module';
+import { AuditInterceptor } from './audit/audit.interceptor';
 // CallingModule temporarily disabled for admin-only integration test (needs PostgreSQL + Redis)
-// import { CallingModule } from './calling/calling.module';
+import { CallingModule } from './calling/calling.module';
 
 @Module({
   imports: [
@@ -28,7 +32,9 @@ import { RecordingsModule } from './recordings/recordings.module';
         autoLoadEntities: true,
       }),
     }),
-    // CallingModule, // re-enable once Docker Desktop (PostgreSQL + Redis) is running
+CallingModule, // re-enable once Docker Desktop (PostgreSQL + Redis) is running
+    VicidialModule,
+    AuditModule,
     AuthModule,
     UsersModule,
     ProvidersModule,
@@ -41,7 +47,10 @@ import { RecordingsModule } from './recordings/recordings.module';
     RecordingsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
+  ],
 })
 export class AppModule {}
 
