@@ -271,10 +271,18 @@ export class WebhookController {
         }
 
         if (name === 'transferCall') {
-          const phone = (args.phoneNumber as string) || (args.phone_number as string) || '';
+          // The assistant's transferCall tool intentionally omits phoneNumber
+          // (verifier is server-fixed, never model-supplied) — args={} is the
+          // normal case, not an error. Fall back to the configured verifier
+          // number instead of rejecting the call.
+          const phone =
+            (args.phoneNumber as string) ||
+            (args.phone_number as string) ||
+            this.config.get<string>('TRANSFER_VERIFIER_NUMBER') ||
+            '';
           if (!phone) {
-            this.logger.warn(`transferCall tool missing phoneNumber for call ${record.id}`);
-            throw new BadRequestException('transferCall requires phoneNumber');
+            this.logger.warn(`transferCall tool: no phoneNumber in args and no TRANSFER_VERIFIER_NUMBER configured for call ${record.id}`);
+            throw new BadRequestException('No verifier number available for transferCall');
           }
           // record.id (resolved above from VAPI call.id → CallRecord) — not a
           // tool-supplied arg — is the source of truth for which call this is.
